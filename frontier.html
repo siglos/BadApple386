@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bad Apple on a Floppy — the size ↔ quality frontier</title>
+<style>
+.viz-root{color-scheme:light;
+ --surface-1:#ffffff;--surface-2:#f4f4f4;--grid:#e4e4e4;
+ --text-primary:#191919;--text-secondary:#666666;
+ --s1:#257de0;--s2:#f47230;--s3:#00b894;
+ font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+ background:var(--surface-1);color:var(--text-primary);margin:0;padding:24px;}
+@media (prefers-color-scheme: dark){
+ :root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;
+  --surface-1:#191919;--surface-2:#242424;--grid:#333;
+  --text-primary:#efefef;--text-secondary:#9c9c9c;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;
+ --surface-1:#191919;--surface-2:#242424;--grid:#333;
+ --text-primary:#efefef;--text-secondary:#9c9c9c;
+ --s1:#338ced;--s2:#e76624;--s3:#00a888;}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--text-secondary);font-size:13px;max-width:860px;line-height:1.5}
+.card{background:var(--surface-2);border-radius:10px;padding:16px;margin:16px 0;max-width:980px}
+.tiles{display:flex;gap:12px;flex-wrap:wrap;max-width:980px}
+.tile{background:var(--surface-2);border-radius:10px;padding:12px 16px;flex:1;min-width:180px}
+.tile b{font-size:22px;display:block}.tile span{font-size:12px;color:var(--text-secondary)}
+svg text{fill:var(--text-primary);font-size:11px}
+svg .sec{fill:var(--text-secondary)}
+.leg{display:flex;gap:18px;font-size:12px;margin:4px 0 8px;flex-wrap:wrap}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
+.tip{position:fixed;pointer-events:none;background:var(--surface-1);color:var(--text-primary);
+ border:1px solid var(--grid);border-radius:6px;padding:6px 9px;font-size:12px;
+ box-shadow:0 2px 10px rgba(0,0,0,.25);display:none;z-index:9;max-width:260px}
+input[type=range]{width:320px;vertical-align:middle}
+.preset{border:1px solid var(--grid);background:var(--surface-1);color:var(--text-primary);
+ border-radius:6px;padding:4px 10px;margin-right:6px;cursor:pointer;font-size:12px}
+.preset:hover{border-color:var(--s1)}
+.read{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.read div{background:var(--surface-1);border-radius:8px;padding:8px 12px;font-size:12px;min-width:170px}
+.read b{font-size:15px}
+table{border-collapse:collapse;font-size:12px;width:100%}
+td,th{padding:4px 8px;border-bottom:1px solid var(--grid);text-align:right}
+td:first-child,th:first-child{text-align:left}
+.toggle{float:right;border:1px solid var(--grid);background:var(--surface-2);
+ color:var(--text-primary);border-radius:6px;padding:4px 10px;cursor:pointer}
+details{max-width:980px}summary{cursor:pointer;color:var(--text-secondary);font-size:13px}
+.note{font-size:11px;color:var(--text-secondary)}
+</style></head><body class="viz-root" data-palette="#257de0,#f47230,#00b894">
+<button class="toggle" onclick="document.documentElement.dataset.theme=
+ (document.documentElement.dataset.theme==='dark'?'light':'dark')">◐ theme</button>
+<h1>Bad Apple on a Floppy — how small can 6,573 frames get?</h1>
+<p class="sub">Every point is a <b>built, checksum-verified edition</b> of the same
+3:39 movie rendered in DOS text mode (80×25, learned glyphs). X is file size;
+quality is measured as the count of wrong pixels out of 1.68&nbsp;billion
+displayed. Three generations of method compete: the classic
+<b>θ-gate</b> (greedy update rule), the <b>global book + DP</b> scheduler
+(optimal update timing), and <b>8 scene books + DP</b> (per-scene glyph
+codebooks). Drag the lever to ask “what quality does a given budget buy?”</p>
+
+<div class="tiles">
+ <div class="tile"><span>best on one 1.44M boot floppy</span><b>99.7135%</b>
+  <span>F144Z2 — audio entropy-coded with the movie's own S2; disk 100% full</span></div>
+ <div class="tile"><span>the fitted law (R²=0.986)</span><b id="lawtile"></b>
+  <span>exponential rate–distortion across 0.5–6.5 MB</span></div>
+ <div class="tile"><span>theoretical perfection costs</span><b>6.51 MB</b>
+  <span>VPERF30: 22,977 wrong px of 1.68B</span></div>
+</div>
+
+<div class="card">
+ <h3 style="margin:0 0 2px">The 1.44 MB battleground <span class="note">(y-axis zoomed; one axis, accuracy %)</span></h3>
+ <div class="leg">
+  <span><i style="background:var(--s1)"></i>θ-gate lineage</span>
+  <span><i style="background:var(--s2)"></i>global book + DP</span>
+  <span><i style="background:var(--s3)"></i>8 scene books + DP (optimized cuts)</span>
+  <span class="note">filled = real packed file · hollow = measured ladder point</span>
+ </div>
+ <svg id="c1" width="940" height="430"></svg>
+ <div style="margin-top:8px">
+  <button class="preset" data-s="1279.3">FAT A/V disk (1,279K)</button>
+  <button class="preset" data-s="1303.0">boot A/V disk (1,303K)</button>
+  <button class="preset" data-s="1244">λ4 economy (1,244K)</button>
+  <input type="range" id="lever" min="1200" max="1360" step="0.5" value="1303">
+  <span id="levlab" style="font-size:13px"></span>
+  <div class="read" id="pred"></div>
+ </div>
+</div>
+
+<div class="card">
+ <h3 style="margin:0 0 2px">The whole landscape <span class="note">(log–log: wrong pixels vs size; every edition ever shipped)</span></h3>
+ <svg id="c2" width="940" height="380"></svg>
+ <p class="note" id="lawnote"></p>
+</div>
+
+
+<div class="card">
+ <h3 style="margin:0 0 6px">The journey — one lever per day, Dec 1–4 2026</h3>
+ <table>
+  <thead><tr><th>date</th><th>edition / boot image</th><th>lever pulled</th><th>lever type</th><th>size B</th><th>accuracy</th><th>wrong px</th><th>non-solid acc*</th></tr></thead>
+  <tbody>
+   <tr><td>baseline</td><td>F144F2 · release144.img</td><td>fresh-256 font + θ2 gate</td><td>—</td><td>1,279,335</td><td>99.6849%</td><td>5,302,150</td><td>&mdash;</td></tr>
+   <tr><td>Dec 2</td><td>F144P3</td><td>hinge played-training (gate inside the loss)</td><td>training objective</td><td>1,273,425</td><td>99.6907%</td><td>5,205,085</td><td>&mdash;</td></tr>
+   <tr><td>Dec 2</td><td>F144D</td><td>DP Viterbi scheduler, λ3</td><td>scheduler</td><td>1,273,008</td><td>99.6947%</td><td>5,137,904</td><td>&mdash;</td></tr>
+   <tr><td>Dec 2</td><td>F144E</td><td>retrain at deployment θ</td><td>objective alignment</td><td>1,271,244</td><td>99.6964%</td><td>5,109,007</td><td>&mdash;</td></tr>
+   <tr><td>Dec 2</td><td>F144G · bootfd144g</td><td>DP λ2 — spend the whole boot image</td><td>budget targeting</td><td>1,295,938</td><td>99.6999%</td><td>5,049,665</td><td>&mdash;</td></tr>
+   <tr><td>Dec 3</td><td>F144N8 · bootfd144n8</td><td>8 part-books: pinned top-128 + per-part hinge + partial updates</td><td>architecture</td><td>1,293,722</td><td>99.7014%</td><td>5,024,934</td><td>&mdash;</td></tr>
+   <tr><td>Dec 4</td><td>F144S8 · bootfd144s8</td><td>scene-cut boundaries (segmental-Lloyd) + band-passed audio</td><td>boundaries + audio preproc</td><td>1,296,170</td><td>99.7026%</td><td>5,004,696</td><td>&mdash;</td></tr>
+   <tr><td>Dec 4</td><td>F144N7 · bootfd144n7 <b>(disk 100% full)</b></td><td>player slimming (dead code + AVSLIM) + byte-packed layout</td><td>overhead audit</td><td>1,303,563</td><td>99.7028%</td><td>5,001,069</td><td>&mdash;</td></tr>
+   <tr><td>Dec 4</td><td><b>F144S8L · bootfd144s8l (disk 100% full)</b></td><td>audio rate 3000→2940 Hz — the continuous lever (54.8 B/Hz)</td><td>continuous knob</td><td>1,307,217</td><td><b>99.7044%</b></td><td><b>4,973,565</b></td><td>&mdash;</td></tr>
+   <tr><td><b>Dec 4</b></td><td><b>F144M · bootfd144m (disk 100% full)</b></td><td>96 scene-cut micro-books, 16-glyph updates every 2.3 s — the granularity ladder (user: "will more frequent updating be better?")</td><td>granularity</td><td>1,309,391</td><td><b>99.7106%</b></td><td><b>4,870,044</b></td><td>96.5182%</td></tr>
+   <tr><td>Dec 6</td><td><b>F144W · bootfd144w</b></td><td>width dome mapped end-to-end (w8→24): crown at 18-glyph updates × 128 scene books</td><td>width sweep</td><td>1,305,272</td><td><b>99.7111%</b></td><td><b>4,861,304</b></td><td>96.5250%</td></tr>
+   <tr><td>Dec 6</td><td><b>F144X · bootfd144x (disk 100% full)</b></td><td>priced augmentation: 16 worst segments widened w18→w24 + audio-Hz pull #4 (2880 Hz)</td><td>mixed widths</td><td>1,310,201</td><td><b>99.7116%</b></td><td><b>4,852,691</b></td><td>96.5314%</td></tr>
+   <tr><td>Dec 6</td><td><b>F144Y · bootfd144y</b></td><td>slack theorem: ROI-revival of the w22/N108 near-winner — beats the flagship at zero audio cost</td><td>revival</td><td>1,309,800</td><td><b>99.7118%</b></td><td><b>4,848,815</b></td><td>96.5351%</td></tr>
+   <tr><td>Dec 7</td><td><b>F144Z · bootfd144z</b></td><td>training depth — the fits' latent axis, collected; structural lane closed at ±0.0002 resolution floor</td><td>training depth</td><td>1,309,398</td><td><b>99.7120%</b></td><td><b>4,846,891</b></td><td>96.5365%</td></tr>
+   <tr><td><b>Dec 7</b></td><td><b>F144Z2 · bootfd144z2 (disk 100% full)</b></td><td>compression reuse: the audio was source-coded but never entropy-coded — S2-pack it with the player's own decoder (−18 sectors)</td><td>container lane</td><td>1,318,960</td><td><b>99.7135%</b></td><td><b>4,820,263</b></td><td>96.5549%</td></tr>
+   <tr><td><b>Dec 7</b></td><td><b>F144Z4 · bootfd144z4 (AVMIN, pending ear)</b></td><td>strip the appliance: signing/XOR, watermark, easter egg, melody code, beep table gone; boot→player→payload byte-merged (dskip); RD-trellis audio</td><td>container lane</td><td>1,319,075</td><td><b>99.7137%</b></td><td><b>4,819,592</b></td><td>96.5565%</td></tr>
+   <tr><td><b>Dec 7</b></td><td><b>F144Z5 · bootfd144z5 (99.714 tier)</b></td><td>retrain-at-the-settled-budget = pure selection: the ROI-K ladder walked past 22 (every K assemblable from existing books); K30 λ3 fills the line, K32 misses by 343 B</td><td>selection at budget</td><td>1,322,022</td><td><b>99.7141%</b></td><td><b>4,810,424</b></td><td>—</td></tr>
+   <tr><td><b>Dec 7</b></td><td><b>F144Z6 · bootfd144z6 (199 B spare)</b></td><td>user's glyph-order disbelief: slot relabeling moves the shared-alphabet histogram + cross-context LZSS matches — hill-climb −3.1 K real, two more K-rungs fit</td><td>permutation lane</td><td>1,322,503</td><td><b>99.7146%</b></td><td><b>4,801,877</b></td><td><b>96.5686%</b></td></tr>
+   <tr><td><b>Dec 8</b></td><td><b>F144Z7 · bootfd144z7 (the unstranded tier)</b></td><td>user triple: long-range REF records (−8 K), 2012 reverse-scanline (−1.7 K), slot-perm — the λ2.9 tier priced +11 K at breakfast, shipped by the next morning</td><td>sequence lane</td><td>1,321,750</td><td><b>99.7167%</b></td><td><b>4,767,287</b></td><td>≈96.593%</td></tr>
+  </tbody>
+ </table>
+ <p style="font-size:12px;opacity:.75">* non-solid accuracy = correct pixels within cells whose source is not solid black/white &mdash; 8.31% of cells (139.9M px) carry 99.9&ndash;100% of every edition's error; the solid sky is saturated, so this is the undiluted axis: F144F2 96.2085% &rarr; F144Z6 96.5686% (&minus;9.5% wrong edge px). &mdash; = not measured (artifact absent or BAFP).</p>
+ <p class="note">Fixed media, −481,887 wrong pixels (−9.1%); RC: 99.7124 @ 2820 Hz in four days. The fitted part-book
+ lane ceiling (99.7043%) and the shipped number agree to four decimals. Side quests not shown:
+ BA512 (static-512, zero font writes, 3.19M px), HYB30 (hybrid, 45K px @ 6.2 MB),
+ F144SF (FAT-budget scene edition, 5.09M px). FAT line: F144MF 1,269,883 @ 99.7023%. The 12-04d “ceiling” (99.7043) was a fit artifact — retracted and surpassed.</p>
+</div>
+<details class="card"><summary>data table (all points)</summary>
+ <table id="tbl"><thead><tr><th>edition</th><th>family</th><th>size B</th>
+ <th>accuracy %</th><th>wrong px</th><th>real file?</th></tr></thead><tbody></tbody></table>
+</details>
+<p class="note">All numbers from fossil-archived builds; replay-verified against source.
+EGA-cell editions (EBOOT24, E720H) measured on their native 112-bit basis.
+Swan@0x557 lab · generated 2026-12-03.</p>
+<div class="tip" id="tip"></div>
+<script>
+const D = {"points": [{"f": "gate", "n": "F144T8 (th8)", "s": 1213501, "a": 99.6367, "px": 6113205, "real": 1}, {"f": "gate", "n": "F144V5 (th5)", "s": 1215823, "a": 99.6613, "px": 5699264, "real": 1}, {"f": "gate", "n": "F144K4 (th4)", "s": 1228657, "a": 99.6706, "px": 5542774, "real": 1}, {"f": "gate", "n": "F144F2 shipped (th2)", "s": 1279335, "a": 99.6849, "px": 5302149, "real": 1}, {"f": "gate", "n": "P3: trained font th3", "s": 1273425, "a": 99.6907, "px": 5204553, "real": 1}, {"f": "gate", "n": "trained font th2", "s": 1296882, "a": 99.6962, "px": 5112006, "real": 0}, {"f": "gate", "n": "trained font th1", "s": 1322578, "a": 99.7006, "px": 5037967, "real": 0}, {"f": "gate", "n": "F144H invert th7", "s": 1450380, "a": 99.7068, "px": 4933641, "real": 1}, {"f": "gate", "n": "F144T3 (th3)", "s": 1327659, "a": 99.6885, "px": 5241573, "real": 1}, {"f": "gdp", "n": "DP lam4", "s": 1243871, "a": 99.6884, "px": 5243255, "real": 0}, {"f": "gdp", "n": "F144E (lam3)", "s": 1271244, "a": 99.6964, "px": 5108640, "real": 1}, {"f": "gdp", "n": "DP lam2.75", "s": 1281976, "a": 99.6983, "px": 5076669, "real": 0}, {"f": "gdp", "n": "DP lam2.25", "s": 1284874, "a": 99.6987, "px": 5069938, "real": 0}, {"f": "gdp", "n": "F144G (lam2)", "s": 1295938, "a": 99.6999, "px": 5049746, "real": 1}, {"f": "gdp", "n": "DP lam1", "s": 1331409, "a": 99.7019, "px": 5016092, "real": 0}, {"f": "land", "n": "EBOOT24 (720K boot)", "s": 546159, "a": 98.6733, "px": 22324221, "real": 1}, {"f": "land", "n": "E720H (720K)", "s": 720210, "a": 99.2816, "px": 12088430, "real": 1}, {"f": "land", "n": "floppy3 legacy", "s": 1421463, "a": 99.6796, "px": 5391332, "real": 1}, {"f": "land", "n": "IDEAL30 static-256", "s": 1811028, "a": 99.7601, "px": 4036768, "real": 1}, {"f": "land", "n": "B512DMF static-512", "s": 1671319, "a": 99.7527, "px": 4161287, "real": 1}, {"f": "land", "n": "BA512 static-512", "s": 1944546, "a": 99.8102, "px": 3193741, "real": 1}, {"f": "land", "n": "HYB30 hybrid", "s": 6235753, "a": 99.9973, "px": 45432, "real": 1}, {"f": "land", "n": "CEIL30H ceiling", "s": 6437631, "a": 99.9827, "px": 291105, "real": 1}, {"f": "land", "n": "VPERF30 perfect", "s": 6510035, "a": 99.998634, "px": 22985, "real": 1}, {"f": "pdp", "n": "S8 lam2.5", "s": 1324404, "a": 99.7076, "px": 4920179, "real": 0}, {"f": "pdp", "n": "S8 lam2.75", "s": 1323471, "a": 99.7075, "px": 4921862, "real": 0}, {"f": "pdp", "n": "S8 lam3", "s": 1307116, "a": 99.7044, "px": 4974025, "real": 0}, {"f": "pdp", "n": "F144S8 (scene cuts)", "s": 1296170, "a": 99.7026, "px": 5004314, "real": 1}, {"f": "pdp", "n": "S8 lam3.5", "s": 1292807, "a": 99.7019, "px": 5016092, "real": 0}, {"f": "pdp", "n": "S8 lam3.75", "s": 1291833, "a": 99.7017, "px": 5019458, "real": 0}, {"f": "pdp", "n": "F144SF (FAT)", "s": 1275267, "a": 99.6976, "px": 5088448, "real": 1}, {"f": "pdp", "n": "F144N8 (equal cuts)", "s": 1293722, "a": 99.7014, "px": 5024506, "real": 1}, {"f": "pdp", "n": "F144N7 (slim player)", "s": 1303563, "a": 99.7028, "px": 5000949, "real": 1}, {"f": "pdp", "n": "F144S8L (audio-Hz lever)", "s": 1307217, "a": 99.7044, "px": 4974026, "real": 1}, {"f": "pdp", "n": "F144M (96 micro-books)", "s": 1309391, "a": 99.7106, "px": 4869699, "real": 1}, {"f": "pdp", "n": "F144MF (FAT)", "s": 1269883, "a": 99.7023, "px": 5009362, "real": 1}, {"f": "pdp", "n": "F144W (w18 dome crown)", "s": 1305272, "a": 99.7111, "px": 4861304, "real": 1}, {"f": "pdp", "n": "F144X (mixed widths)", "s": 1310201, "a": 99.7116, "px": 4852691, "real": 1}, {"f": "pdp", "n": "F144Y (w22 revival)", "s": 1309800, "a": 99.7118, "px": 4848815, "real": 1}, {"f": "pdp", "n": "F144Z (deep-trained)", "s": 1309398, "a": 99.712, "px": 4846891, "real": 1}, {"f": "pdp", "n": "F144Z2 (S2-packed audio)", "s": 1318960, "a": 99.7135, "px": 4820263, "real": 1}, {"f": "pdp", "n": "F144Z4 (AVMIN no-beep)", "s": 1319075, "a": 99.7137, "px": 4819592, "real": 1}, {"f": "pdp", "n": "F144Z5 (ROI-K30 at budget)", "s": 1322022, "a": 99.7141, "px": 4810424, "real": 1}, {"f": "pdp", "n": "F144Z6 (K40 + slot perm)", "s": 1322503, "a": 99.7146, "px": 4801877, "real": 1}, {"f": "pdp", "n": "F144Z7 (lam2.9 + REF + rowR)", "s": 1321750, "a": 99.7167, "px": 4767287, "real": 1}], "local": {"gate": {"a": 7.144500679187634, "b": -0.000323079122000662, "r2": 0.6629}, "gdp": {"a": 6.978717106404786, "b": -0.00021145594256423894, "r2": 0.8295}, "pdp": {"a": 7.0748986551057245, "b": -0.0002893211070539431, "r2": 0.9908}}, "expo": {"a": 7.317854153504645, "b": -0.44345958903624716, "r2": 0.9863}, "power": {"a": 23.65540476875574, "b": -2.776790864096727, "r2": 0.9314}, "TOT": 1682688000};
+const TOT = D.TOT, css = v=>getComputedStyle(document.body).getPropertyValue(v);
+const FAM = {gate:["--s1","θ-gate"], gdp:["--s2","global+DP"], pdp:["--s3","scene books+DP"]};
+const tip = document.getElementById("tip");
+function sh(ev,h){tip.innerHTML=h;tip.style.display="block";
+ tip.style.left=Math.min(ev.clientX+14,innerWidth-280)+"px";tip.style.top=(ev.clientY+12)+"px";}
+function hd(){tip.style.display="none";}
+const fmt=n=>n.toLocaleString("en-US");
+function accOf(fit,kb){return 100-Math.pow(10,fit.a+fit.b*kb)/TOT*100;}
+
+/* ---- chart 1: zoom scatter + fits ---- */
+(function(){
+const W=940,H=430,L=62,R=34,T=14,B=40,svg=document.getElementById("c1");
+const x0=1200,x1=1360,y0=99.625,y1=99.715;
+const X=s=>L+(s-x0)/(x1-x0)*(W-L-R), Y=a=>T+(y1-a)/(y1-y0)*(H-T-B);
+let g="";
+for(let a=99.63;a<=99.712;a+=0.01){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(a)}" y2="${Y(a)}" stroke="${css('--grid')}"/>`
+ +`<text x="${L-6}" y="${Y(a)+4}" text-anchor="end" class="sec">${a.toFixed(2)}</text>`;}
+for(let s=1200;s<=1360;s+=40){g+=`<line y1="${T}" y2="${H-B}" x1="${X(s)}" x2="${X(s)}" stroke="${css('--grid')}"/>`
+ +`<text x="${X(s)}" y="${H-B+16}" text-anchor="middle" class="sec">${s} KB</text>`;}
+g+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" class="sec">file size (packed, KB)</text>`;
+g+=`<text transform="rotate(-90 14 ${(T+H-B)/2})" x="14" y="${(T+H-B)/2}" text-anchor="middle" class="sec">played accuracy %</text>`;
+// fitted curves
+for(const f in FAM){const c=css(FAM[f][0]);let p="";
+ for(let s=x0;s<=x1;s+=2){const a=accOf(D.local[f],s);if(a>y0&&a<y1)p+=(p?"L":"M")+X(s).toFixed(1)+" "+Y(a).toFixed(1)+" ";}
+ g+=`<path d="${p}" fill="none" stroke="${c}" stroke-width="2" opacity="0.55"/>`;}
+// budget guides
+g+=`<line id="lev" x1="${X(1303)}" x2="${X(1303)}" y1="${T}" y2="${H-B}" stroke="${css('--text-secondary')}" stroke-dasharray="4 4" stroke-width="1.5"/>`;
+// points
+const lbl={"F144F2 shipped (th2)":[8,14],"F144E (lam3)":[-8,18],"F144G (lam2)":[8,16],
+ "F144S8 (scene cuts)":[-10,-10],"F144S8L (audio-Hz lever)":[8,16],"F144M (96 micro-books)":[0,-12],"F144MF (FAT)":[-8,16],"F144N7 (slim player)":[8,16],"F144N8 (equal cuts)":[8,16],"P3: trained font th3":[-8,-12],"F144SF (FAT)":[10,4],"F144K4 (th4)":[8,-8],
+ "F144T8 (th8)":[8,-8],"F144H invert th7":[-8,-10]};
+D.points.filter(p=>p.f!=="land"&&p.s/1000>=x0&&p.s/1000<=x1&&p.a>=y0).forEach(p=>{
+ const c=css(FAM[p.f][0]),cx=X(p.s/1000),cy=Y(p.a);
+ g+=`<circle data-i="${p.n}" cx="${cx}" cy="${cy}" r="5" `+(p.real?`fill="${c}"`:
+  `fill="${css('--surface-2')}" stroke="${c}" stroke-width="2"`)+` stroke-opacity="1"/>`;
+ if(lbl[p.n]){const [dx,dy]=lbl[p.n];
+  g+=`<text x="${cx+dx}" y="${cy+dy}" ${dx<0?'text-anchor="end"':''}>${p.n.split(" (")[0]}</text>`;}});
+svg.innerHTML=g;
+svg.addEventListener("pointermove",ev=>{
+ const r=svg.getBoundingClientRect();let best=null,bd=20;
+ D.points.filter(p=>p.f!=="land").forEach(p=>{const dx=ev.clientX-r.left-X(p.s/1000),dy=ev.clientY-r.top-Y(p.a);
+  const d=Math.hypot(dx,dy);if(d<bd){bd=d;best=p;}});
+ if(best)sh(ev,`<b>${best.n}</b><br>${FAM[best.f][1]} · ${best.real?"real packed file":"ladder estimate"}<br>`+
+  `${fmt(best.s)} B · ${best.a.toFixed(4)}%<br>${fmt(best.px)} wrong px`);else hd();});
+svg.addEventListener("pointerleave",hd);
+window._X1=X;
+})();
+
+/* ---- lever ---- */
+const lever=document.getElementById("lever"),lab=document.getElementById("levlab"),pred=document.getElementById("pred");
+function upd(){const kb=parseFloat(lever.value);
+ lab.textContent=`target: ${fmt(Math.round(kb*1000))} B`;
+ document.getElementById("lev").setAttribute("x1",window._X1(kb));
+ document.getElementById("lev").setAttribute("x2",window._X1(kb));
+ let h="";
+ for(const f in FAM){const a=accOf(D.local[f],kb),px=Math.pow(10,D.local[f].a+D.local[f].b*kb);
+  const rate=Math.round(px*Math.LN10*Math.abs(D.local[f].b));
+  h+=`<div><span style="color:${css(FAM[f][0])}">●</span> ${FAM[f][1]} <span class="note">(R²=${D.local[f].r2})</span><br>`+
+   `<b>${a.toFixed(4)}%</b> · ${fmt(Math.round(px))} px<br><span class="note">≈${fmt(rate)} px per KB here</span></div>`;}
+ pred.innerHTML=h;}
+lever.addEventListener("input",upd);
+document.querySelectorAll(".preset").forEach(b=>b.addEventListener("click",()=>{lever.value=b.dataset.s;upd();}));
+upd();
+
+/* ---- chart 2: landscape log-log ---- */
+(function(){
+const W=940,H=380,L=70,R=18,T=14,B=42,svg=document.getElementById("c2");
+const x0=Math.log10(0.5e6),x1=Math.log10(7e6),y0=Math.log10(1e4),y1=Math.log10(3e7);
+const X=s=>L+(Math.log10(s)-x0)/(x1-x0)*(W-L-R), Y=p=>T+(y1-Math.log10(p))/(y1-y0)*(H-T-B);
+let g="";
+[1e4,1e5,1e6,1e7].forEach(p=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(p)}" y2="${Y(p)}" stroke="${css('--grid')}"/>`+
+ `<text x="${L-6}" y="${Y(p)+4}" text-anchor="end" class="sec">${p>=1e6?p/1e6+"M":p/1e3+"K"}</text>`;});
+[0.5e6,1e6,2e6,4e6,6e6].forEach(s=>{g+=`<line y1="${T}" y2="${H-B}" x1="${X(s)}" x2="${X(s)}" stroke="${css('--grid')}"/>`+
+ `<text x="${X(s)}" y="${H-B+16}" text-anchor="middle" class="sec">${s/1e6} MB</text>`;});
+g+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" class="sec">file size (MB, log)</text>`;
+g+=`<text transform="rotate(-90 16 ${(T+H-B)/2})" x="16" y="${(T+H-B)/2}" text-anchor="middle" class="sec">wrong pixels (log)</text>`;
+let path="";
+for(let s=0.5e6;s<=6.6e6;s*=1.03){const p=Math.pow(10,D.expo.a+D.expo.b*s/1e6);
+ if(p>1e4&&p<3e7)path+=(path?"L":"M")+X(s).toFixed(1)+" "+Y(p).toFixed(1)+" ";}
+g+=`<path d="${path}" fill="none" stroke="${css('--s1')}" stroke-width="2" opacity="0.5" stroke-dasharray="6 4"/>`;
+const lab2={"EBOOT24 (720K boot)":[8,-8],"E720H (720K)":[8,-8],"F144S8 (scene cuts)":[0,-12],
+ "BA512 static-512":[8,-8],"IDEAL30 static-256":[-8,16],"HYB30 hybrid":[-8,-12],
+ "CEIL30H ceiling":[-8,-10],"VPERF30 perfect":[-8,14],"F144T8 (th8)":[-8,16]};
+D.points.forEach(p=>{const cx=X(p.s),cy=Y(p.px);if(cx<L||cx>W-R)return;
+ g+=`<circle cx="${cx}" cy="${cy}" r="${p.f==="land"||p.real?5:3.5}" fill="${css('--s1')}" opacity="${p.real?1:0.45}"/>`;
+ if(lab2[p.n]){const[dx,dy]=lab2[p.n];g+=`<text x="${cx+dx}" y="${cy+dy}" ${dx<0?'text-anchor="end"':''}>${p.n.split(" (")[0]}</text>`;}});
+svg.innerHTML=g;
+svg.addEventListener("pointermove",ev=>{const r=svg.getBoundingClientRect();let best=null,bd=18;
+ D.points.forEach(p=>{const d=Math.hypot(ev.clientX-r.left-X(p.s),ev.clientY-r.top-Y(p.px));
+  if(d<bd){bd=d;best=p;}});
+ if(best)sh(ev,`<b>${best.n}</b><br>${fmt(best.s)} B · ${best.a.toFixed(4)}%<br>${fmt(best.px)} wrong px`);else hd();});
+svg.addEventListener("pointerleave",hd);
+const half=Math.log10(2)/Math.abs(D.expo.b)*1000;
+document.getElementById("lawnote").textContent=
+ `Fitted law (dashed): wrong px ≈ 10^(${D.expo.a.toFixed(2)} ${D.expo.b.toFixed(3)}·MB) — every +${Math.round(half)} KB halves the wrong pixels (R²=${D.expo.r2}). Power-law alternative R²=${D.power.r2}.`;
+document.getElementById("lawtile").textContent=`−½ px every +${Math.round(half)} KB`;
+})();
+
+/* ---- table ---- */
+const tb=document.querySelector("#tbl tbody");
+D.points.slice().sort((a,b)=>a.s-b.s).forEach(p=>{
+ tb.innerHTML+=`<tr><td>${p.n}</td><td>${p.f==="land"?"other":FAM[p.f][1]}</td>`+
+ `<td>${fmt(p.s)}</td><td>${p.a.toFixed(4)}</td><td>${fmt(p.px)}</td><td>${p.real?"yes":"est"}</td></tr>`;});
+</script></body></html>
