@@ -6,18 +6,18 @@
 .viz-root{color-scheme:light;
  --surface-1:#ffffff;--surface-2:#f4f4f4;--grid:#e4e4e4;
  --text-primary:#191919;--text-secondary:#666666;
- --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#8a63d2;
+ --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#8a63d2;--s5:#d6336c;--s6:#5f3dc4;
  font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
  background:var(--surface-1);color:var(--text-primary);margin:0;padding:24px;}
 @media (prefers-color-scheme: dark){
  :root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;
   --surface-1:#191919;--surface-2:#242424;--grid:#333;
   --text-primary:#efefef;--text-secondary:#9c9c9c;
-  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#9b79e8;}}
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#9b79e8;--s5:#e8537f;--s6:#7950f2;}}
 :root[data-theme="dark"] .viz-root{color-scheme:dark;
  --surface-1:#191919;--surface-2:#242424;--grid:#333;
  --text-primary:#efefef;--text-secondary:#9c9c9c;
- --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#9b79e8;}
+ --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#9b79e8;--s5:#e8537f;--s6:#7950f2;}
 h1{font-size:20px;margin:0 0 4px}
 .sub{color:var(--text-secondary);font-size:13px;max-width:860px;line-height:1.5}
 .card{background:var(--surface-2);border-radius:10px;padding:16px;margin:16px 0;max-width:980px}
@@ -58,12 +58,20 @@ displayed. Three generations of method compete: the classic
 codebooks) — and since Dec 7 a fourth lane that moves quality at <i>fixed</i>
 size: the <b>sequence levers</b> (glyph relabeling, reverse-scanline,
 long-range state references, a 30&nbsp;K LZSS window), climbing the frontier
-vertically at the 1.44&nbsp;M line. Drag the lever to ask
+vertically at the 1.44&nbsp;M line — and since Dec 10 a fifth:
+the <b>escape-glyph + encoder lane</b> (256+N extension alphabets behind a
+one-byte escape code on a second VGA font bank, plus a nearest-offset
+optimal parse worth −5.3&nbsp;K on the unchanged decoder), which closed the
+single-stream era at <b>99.7225</b> — and on Dec 11 a sixth: the
+<b>Gen-3 split-stream container</b> (the record's seven byte classes
+compressed as separate streams: the gaps/slots interleave was the
+container's biggest cost, −65 K), lifting the same disk to
+<b>99.7363</b>. Drag the lever to ask
 “what quality does a given budget buy?”</p>
 
 <div class="tiles">
- <div class="tile"><span>best on one 1.44M boot floppy</span><b>99.7196%</b>
-  <span>F144Z9 — K56 λ2 + full lever stack + loop player; 7 bytes spare</span></div>
+ <div class="tile"><span>best on one 1.44M boot floppy</span><b>99.7424%</b>
+  <span>F144M04 — N=464 (256+208 escape glyphs) λ3.5, Gen-3 BAG3; 615 B spare — 99.958% of the disk</span></div>
  <div class="tile"><span>the fitted law (R²=0.986)</span><b id="lawtile"></b>
   <span>exponential rate–distortion across 0.5–6.5 MB (size-ladder editions; the Dec 7–9 lever stack shifts the whole curve ≈32 K left)</span></div>
  <div class="tile"><span>theoretical perfection costs</span><b>6.51 MB</b>
@@ -77,6 +85,8 @@ vertically at the 1.44&nbsp;M line. Drag the lever to ask
   <span><i style="background:var(--s2)"></i>global book + DP</span>
   <span><i style="background:var(--s3)"></i>scene books + DP (optimized cuts)</span>
   <span><i style="background:var(--s4)"></i>sequence levers (Dec 7–9, fixed-size ascent)</span>
+  <span><i style="background:var(--s5)"></i>escape glyphs + multi parse (Dec 10–11 capstone)</span>
+  <span><i style="background:var(--s6)"></i>Gen-3 split-stream (Dec 11: 7 streams, BAG3, far-ring player)</span>
   <span class="note">filled = real packed file · hollow = measured ladder point</span>
  </div>
  <svg id="c1" width="940" height="430"></svg>
@@ -88,6 +98,15 @@ vertically at the 1.44&nbsp;M line. Drag the lever to ask
   <span id="levlab" style="font-size:13px"></span>
   <div class="read" id="pred"></div>
  </div>
+</div>
+
+
+<div class="card">
+ <h3 style="margin:0 0 2px">The (N, &lambda;) cost surface <span class="note">(alphabet size vs projected BAG3 bytes; one curve per &lambda; rung, darker = richer)</span></h3>
+ <svg id="c3" width="940" height="360"></svg>
+ <p class="note">Probes from the deterministic-greedy pool family (N 368&ndash;464); projection = est&nbsp;&times;&nbsp;0.908
+ (the measured Gen-3 BAG3 factor); chains have beaten projections by &asymp;2&nbsp;K consistently.
+ Dashed line = the 1.44&nbsp;M budget (1,321,374&nbsp;B). Squares = shipped flagships (real BAG3 bytes).</p>
 </div>
 
 <div class="card">
@@ -123,16 +142,26 @@ vertically at the 1.44&nbsp;M line. Drag the lever to ask
    <tr><td><b>Dec 8</b></td><td><b>F144Z7 · bootfd144z7 (the unstranded tier)</b></td><td>user triple: long-range REF records (−8 K), 2012 reverse-scanline (−1.7 K), slot-perm — the λ2.9 tier priced +11 K at breakfast, shipped by the next morning</td><td>sequence lane</td><td>1,321,750</td><td><b>99.7167%</b></td><td><b>4,767,287</b></td><td>≈96.593%</td></tr>
    <tr><td><b>Dec 9</b></td><td><b>F144Z8 · bootfd144z8 (30 K window)</b></td><td>the inherited-constant audit pays compound interest: beepbuf funds AHEAD, AHEAD funds the 30 K window (−22 K), the window funds the λ2 cliff's K48 rung</td><td>sequence lane</td><td>1,320,403</td><td><b>99.7192%</b></td><td><b>4,724,525</b></td><td>≈96.622%</td></tr>
    <tr><td><b>Dec 10</b></td><td><b>F144Z9 · bootfd144z9 (7 bytes spare, loops forever)</b></td><td>K56 rescue + the operator's showcase loop: when proxy noise exceeds the gap, move the line — credits/reboot teardown traded for −92 B and endless playback</td><td>sequence lane</td><td>1,322,581</td><td><b>99.7196%</b></td><td><b>4,718,251</b></td><td>≈96.627%</td></tr>
+   <tr><td><b>Dec 10</b></td><td><b>F144Z10 · bootfd144z10 — the 256-book era milestone</b></td><td>the bench's substream X-ray: deep books absorbed polarity in training, so 1.14 M inversion bits are ALL ZERO — one format bit drops 145 K raw (−12.7 K packed) and seats the w20-R64 rung</td><td>sequence lane</td><td>1,310,228</td><td><b>99.7197%</b></td><td><b>4,717,260</b></td><td>≈96.628%</td></tr>
+   <tr><td><b>Dec 10</b></td><td><b>F144Z11 · bootfd144z11</b></td><td>the operator's "I can't believe 256 IS the peak": escape code (slot 255 + id byte) opens N&gt;256 on a dual VGA font bank — N=288 replay-verified</td><td>alphabet lane</td><td>1,318,741</td><td><b>99.7202%</b></td><td><b>4,707,889</b></td><td>&mdash;</td></tr>
+   <tr><td><b>Dec 11</b></td><td><b>F144Z12 · bootfd144z12 — the single-stream era capstone</b></td><td>summit enumeration N=290–368 + the FMTCEIL audit's free lever (multi-candidate parse, −5,284, same decoder) crowns N=312 λ3.5; the FIRST dual-bank battery catches a since-birth ESC display bug (vblank font-flip clobbered SR3 — every edge glyph rendered bank-A; confirmed on real hardware) — fixed in two data bytes</td><td>alphabet + encoder lane</td><td>1,319,205</td><td><b>99.7225%</b></td><td><b>4,669,665</b></td><td>≈96.66%</td></tr>
+   <tr><td><b>Dec 11</b></td><td><b>F144M01 · bootfd144m01 — first multi-stream edition</b></td><td>the operator's audit question ("why 4 streams — tested or assumed?") became a format: c7fine 7-stream BAG3 container + multi-parse, Z12's exact frames at −62,643 B; one decoder bug fixed on the way (NASM -f bin lists .bss section-relative — the gaps ring wrapped past 64 K onto the player's own code; moved to a far segment)</td><td>container generation</td><td>1,256,562</td><td><b>99.7225%</b></td><td><b>4,669,665</b></td><td>≈96.66%</td></tr>
+   <tr><td><b>Dec 11</b></td><td><b>F144M02 · bootfd144m02 — the Gen-3 flagship</b></td><td>the freed 65 K re-spent at the reopened frontier: N=368 (256+112 escape glyphs) λ2.5 — the projection that "missed by 6.5 K" fits with 6,891 B spare; replay 99.7363 exact, batteries 1053/1053 + 842/842</td><td>content at Gen-3 budget</td><td>1,314,483</td><td><b>99.7363%</b></td><td><b>4,437,592</b></td><td>≈96.83%</td></tr>
+   <tr><td><b>Dec 11</b></td><td><b>F144M03 · bootfd144m03 — the deeper-and-wider flagship</b></td><td>the operator's "go deeper and go wider" after the 34× permclimb speedup: glyph pool extended 128→192 picks, full (N, λ) rung matrix (44 probes, 10 min), 12,000-trial climbs — the N=448 λ3.25 knife (+44 B projected) fit with 2,124 B spare</td><td>reinvested speedup</td><td>1,319,250</td><td><b>99.7415%</b></td><td><b>4,349,613</b></td><td>≈96.90%</td></tr>
+   <tr><td><b>Dec 11</b></td><td><b>F144M04 · bootfd144m04 — the missing-rung flagship</b></td><td>the operator: "we missed λ3.5 and 4" — the wide-λ matrix (pool at its 255-id format ceiling) found the cheaper-rung/bigger-alphabet trade: N=464 λ3.5 out-plays every λ3.25 point that fits; fourth flagship of the day, 615 B spare</td><td>missing-rung enumeration</td><td>1,320,759</td><td><b>99.7424%</b></td><td><b>4,334,778</b></td><td>≈96.91%</td></tr>
   </tbody>
  </table>
  <p style="font-size:12px;opacity:.75">* non-solid accuracy = correct pixels within cells whose source is not solid black/white &mdash; 8.31% of cells (139.9M px) carry 99.9&ndash;100% of every edition's error; the solid sky is saturated, so this is the undiluted axis: F144F2 96.2085% &rarr; F144Z6 96.5686% (&minus;9.5% wrong edge px). &mdash; = not measured (artifact absent or BAFP).</p>
- <p class="note">Fixed media, F144F2 → F144Z8: <b>−577,625 wrong pixels (−10.9%)</b> in nine days,
+ <p class="note">Fixed media, F144F2 → F144M04: <b>−967,371 wrong pixels (−18.2%)</b> in eleven days,
  audio quality pinned by ear since Dec 7. Dec 7–9 is a vertical ascent: four editions at ~1,321 K
  whose gains came from sequence levers, each one a measured answer to an operator question
  (“is glyph order free?” — no, −3.1 K · “is scanline best?” — no, reverse is · “can we reference
  60 s back?” — yes, −8 K · “is 8 K the right window?” — no, 30 K, −22 K). Side quests not shown:
  BA512 static-512 (now 1.91 M after the same levers), HYB30 (45 K px @ 6.2 MB).
- FAT line: F144MF 1,269,883 @ 99.7023%. The 12-04d “ceiling” (99.7043) was a fit artifact — retracted and surpassed.</p>
+ FAT line: F144MF 1,269,883 @ 99.7023%. The 12-04d “ceiling” (99.7043) was a fit artifact — retracted and surpassed.
+ Next era, already measured: the Gen-3 <b>split-stream container</b> (BAG3) packs Z11's exact content
+ into <b>1,253,528 B (−65,213, −4.9%, no LZMA)</b> — the gaps/slots interleave was the container's
+ biggest cost all along — reopening the 1.44&nbsp;M frontier at a projected <b>≥99.733</b>.</p>
 </div>
 <details class="card"><summary>data table (all points)</summary>
  <table id="tbl"><thead><tr><th>edition</th><th>family</th><th>size B</th>
@@ -140,12 +169,12 @@ vertically at the 1.44&nbsp;M line. Drag the lever to ask
 </details>
 <p class="note">All numbers from fossil-archived builds; replay-verified against source.
 EGA-cell editions (EBOOT24, E720H) measured on their native 112-bit basis.
-Swan@0x557 lab · regenerated 2026-12-09.</p>
+Swan@0x557 lab · regenerated 2026-12-11d.</p>
 <div class="tip" id="tip"></div>
 <script>
-const D = {"points": [{"f": "gate","n": "F144T8 (th8)","s": 1213501,"a": 99.6367,"px": 6113205,"real": 1},{"f": "gate","n": "F144V5 (th5)","s": 1215823,"a": 99.6613,"px": 5699264,"real": 1},{"f": "gate","n": "F144K4 (th4)","s": 1228657,"a": 99.6706,"px": 5542774,"real": 1},{"f": "gate","n": "F144F2 shipped (th2)","s": 1279335,"a": 99.6849,"px": 5302149,"real": 1},{"f": "gate","n": "P3: trained font th3","s": 1273425,"a": 99.6907,"px": 5204553,"real": 1},{"f": "gate","n": "trained font th2","s": 1296882,"a": 99.6962,"px": 5112006,"real": 0},{"f": "gate","n": "trained font th1","s": 1322578,"a": 99.7006,"px": 5037967,"real": 0},{"f": "gate","n": "F144H invert th7","s": 1450380,"a": 99.7068,"px": 4933641,"real": 1},{"f": "gate","n": "F144T3 (th3)","s": 1327659,"a": 99.6885,"px": 5241573,"real": 1},{"f": "gdp","n": "DP lam4","s": 1243871,"a": 99.6884,"px": 5243255,"real": 0},{"f": "gdp","n": "F144E (lam3)","s": 1271244,"a": 99.6964,"px": 5108640,"real": 1},{"f": "gdp","n": "DP lam2.75","s": 1281976,"a": 99.6983,"px": 5076669,"real": 0},{"f": "gdp","n": "DP lam2.25","s": 1284874,"a": 99.6987,"px": 5069938,"real": 0},{"f": "gdp","n": "F144G (lam2)","s": 1295938,"a": 99.6999,"px": 5049746,"real": 1},{"f": "gdp","n": "DP lam1","s": 1331409,"a": 99.7019,"px": 5016092,"real": 0},{"f": "land","n": "EBOOT24 (720K boot)","s": 546159,"a": 98.6733,"px": 22324221,"real": 1},{"f": "land","n": "E720H (720K)","s": 720210,"a": 99.2816,"px": 12088430,"real": 1},{"f": "land","n": "floppy3 legacy","s": 1421463,"a": 99.6796,"px": 5391332,"real": 1},{"f": "land","n": "IDEAL30 static-256","s": 1811028,"a": 99.7601,"px": 4036768,"real": 1},{"f": "land","n": "B512DMF static-512","s": 1671319,"a": 99.7527,"px": 4161287,"real": 1},{"f": "land","n": "BA512 static-512","s": 1944546,"a": 99.8102,"px": 3193741,"real": 1},{"f": "land","n": "HYB30 hybrid","s": 6235753,"a": 99.9973,"px": 45432,"real": 1},{"f": "land","n": "CEIL30H ceiling","s": 6437631,"a": 99.9827,"px": 291105,"real": 1},{"f": "land","n": "VPERF30 perfect","s": 6510035,"a": 99.998634,"px": 22985,"real": 1},{"f": "pdp","n": "S8 lam2.5","s": 1324404,"a": 99.7076,"px": 4920179,"real": 0},{"f": "pdp","n": "S8 lam2.75","s": 1323471,"a": 99.7075,"px": 4921862,"real": 0},{"f": "pdp","n": "S8 lam3","s": 1307116,"a": 99.7044,"px": 4974025,"real": 0},{"f": "pdp","n": "F144S8 (scene cuts)","s": 1296170,"a": 99.7026,"px": 5004314,"real": 1},{"f": "pdp","n": "S8 lam3.5","s": 1292807,"a": 99.7019,"px": 5016092,"real": 0},{"f": "pdp","n": "S8 lam3.75","s": 1291833,"a": 99.7017,"px": 5019458,"real": 0},{"f": "pdp","n": "F144SF (FAT)","s": 1275267,"a": 99.6976,"px": 5088448,"real": 1},{"f": "pdp","n": "F144N8 (equal cuts)","s": 1293722,"a": 99.7014,"px": 5024506,"real": 1},{"f": "pdp","n": "F144N7 (slim player)","s": 1303563,"a": 99.7028,"px": 5000949,"real": 1},{"f": "pdp","n": "F144S8L (audio-Hz lever)","s": 1307217,"a": 99.7044,"px": 4974026,"real": 1},{"f": "pdp","n": "F144M (96 micro-books)","s": 1309391,"a": 99.7106,"px": 4869699,"real": 1},{"f": "pdp","n": "F144MF (FAT)","s": 1269883,"a": 99.7023,"px": 5009362,"real": 1},{"f": "pdp","n": "F144W (w18 dome crown)","s": 1305272,"a": 99.7111,"px": 4861304,"real": 1},{"f": "pdp","n": "F144X (mixed widths)","s": 1310201,"a": 99.7116,"px": 4852691,"real": 1},{"f": "pdp","n": "F144Y (w22 revival)","s": 1309800,"a": 99.7118,"px": 4848815,"real": 1},{"f": "pdp","n": "F144Z (deep-trained)","s": 1309398,"a": 99.712,"px": 4846891,"real": 1},{"f": "pdp","n": "F144Z2 (S2-packed audio)","s": 1318960,"a": 99.7135,"px": 4820263,"real": 1},{"f": "pdp","n": "F144Z4 (AVMIN no-beep)","s": 1319075,"a": 99.7137,"px": 4819592,"real": 1},{"f": "lvr","n": "F144Z5 (ROI-K30 at budget)","s": 1322022,"a": 99.7141,"px": 4810424,"real": 1},{"f": "lvr","n": "F144Z6 (K40 + slot perm)","s": 1322503,"a": 99.7146,"px": 4801877,"real": 1},{"f": "lvr","n": "F144Z7 (lam2.9 + REF + rowR)","s": 1321750,"a": 99.7167,"px": 4767287,"real": 1},{"f": "lvr","n": "F144Z8 (lam2 K48 + 30K window)","s": 1320403,"a": 99.7192,"px": 4724525,"real": 1},{"f": "lvr","n": "F144Z9 (K56 + loop player)","s": 1322581,"a": 99.7196,"px": 4718251,"real": 1}],"local": {"gate": {"a": 7.144500679187634,"b": -0.000323079122000662,"r2": 0.6629},"gdp": {"a": 6.978717106404786,"b": -0.00021145594256423894,"r2": 0.8295},"pdp": {"a": 7.079421979296896,"b": -0.00030042553913731026,"r2": 0.8379}},"expo": {"a": 7.213816752198507,"b": -0.37570992366828154,"r2": 0.9267},"power": {"a": 6.982762994912857,"b": -2.500495708350797,"r2": 0.9052},"TOT": 1682688000};
+const D = {"points": [{"f": "gate","n": "F144T8 (th8)","s": 1213501,"a": 99.6367,"px": 6113205,"real": 1},{"f": "gate","n": "F144V5 (th5)","s": 1215823,"a": 99.6613,"px": 5699264,"real": 1},{"f": "gate","n": "F144K4 (th4)","s": 1228657,"a": 99.6706,"px": 5542774,"real": 1},{"f": "gate","n": "F144F2 shipped (th2)","s": 1279335,"a": 99.6849,"px": 5302149,"real": 1},{"f": "gate","n": "P3: trained font th3","s": 1273425,"a": 99.6907,"px": 5204553,"real": 1},{"f": "gate","n": "trained font th2","s": 1296882,"a": 99.6962,"px": 5112006,"real": 0},{"f": "gate","n": "trained font th1","s": 1322578,"a": 99.7006,"px": 5037967,"real": 0},{"f": "gate","n": "F144H invert th7","s": 1450380,"a": 99.7068,"px": 4933641,"real": 1},{"f": "gate","n": "F144T3 (th3)","s": 1327659,"a": 99.6885,"px": 5241573,"real": 1},{"f": "gdp","n": "DP lam4","s": 1243871,"a": 99.6884,"px": 5243255,"real": 0},{"f": "gdp","n": "F144E (lam3)","s": 1271244,"a": 99.6964,"px": 5108640,"real": 1},{"f": "gdp","n": "DP lam2.75","s": 1281976,"a": 99.6983,"px": 5076669,"real": 0},{"f": "gdp","n": "DP lam2.25","s": 1284874,"a": 99.6987,"px": 5069938,"real": 0},{"f": "gdp","n": "F144G (lam2)","s": 1295938,"a": 99.6999,"px": 5049746,"real": 1},{"f": "gdp","n": "DP lam1","s": 1331409,"a": 99.7019,"px": 5016092,"real": 0},{"f": "land","n": "EBOOT24 (720K boot)","s": 546159,"a": 98.6733,"px": 22324221,"real": 1},{"f": "land","n": "E720H (720K)","s": 720210,"a": 99.2816,"px": 12088430,"real": 1},{"f": "land","n": "floppy3 legacy","s": 1421463,"a": 99.6796,"px": 5391332,"real": 1},{"f": "land","n": "IDEAL30 static-256","s": 1811028,"a": 99.7601,"px": 4036768,"real": 1},{"f": "land","n": "B512DMF static-512","s": 1671319,"a": 99.7527,"px": 4161287,"real": 1},{"f": "land","n": "BA512 static-512","s": 1944546,"a": 99.8102,"px": 3193741,"real": 1},{"f": "land","n": "HYB30 hybrid","s": 6235753,"a": 99.9973,"px": 45432,"real": 1},{"f": "land","n": "CEIL30H ceiling","s": 6437631,"a": 99.9827,"px": 291105,"real": 1},{"f": "land","n": "VPERF30 perfect","s": 6510035,"a": 99.998634,"px": 22985,"real": 1},{"f": "pdp","n": "S8 lam2.5","s": 1324404,"a": 99.7076,"px": 4920179,"real": 0},{"f": "pdp","n": "S8 lam2.75","s": 1323471,"a": 99.7075,"px": 4921862,"real": 0},{"f": "pdp","n": "S8 lam3","s": 1307116,"a": 99.7044,"px": 4974025,"real": 0},{"f": "pdp","n": "F144S8 (scene cuts)","s": 1296170,"a": 99.7026,"px": 5004314,"real": 1},{"f": "pdp","n": "S8 lam3.5","s": 1292807,"a": 99.7019,"px": 5016092,"real": 0},{"f": "pdp","n": "S8 lam3.75","s": 1291833,"a": 99.7017,"px": 5019458,"real": 0},{"f": "pdp","n": "F144SF (FAT)","s": 1275267,"a": 99.6976,"px": 5088448,"real": 1},{"f": "pdp","n": "F144N8 (equal cuts)","s": 1293722,"a": 99.7014,"px": 5024506,"real": 1},{"f": "pdp","n": "F144N7 (slim player)","s": 1303563,"a": 99.7028,"px": 5000949,"real": 1},{"f": "pdp","n": "F144S8L (audio-Hz lever)","s": 1307217,"a": 99.7044,"px": 4974026,"real": 1},{"f": "pdp","n": "F144M (96 micro-books)","s": 1309391,"a": 99.7106,"px": 4869699,"real": 1},{"f": "pdp","n": "F144MF (FAT)","s": 1269883,"a": 99.7023,"px": 5009362,"real": 1},{"f": "pdp","n": "F144W (w18 dome crown)","s": 1305272,"a": 99.7111,"px": 4861304,"real": 1},{"f": "pdp","n": "F144X (mixed widths)","s": 1310201,"a": 99.7116,"px": 4852691,"real": 1},{"f": "pdp","n": "F144Y (w22 revival)","s": 1309800,"a": 99.7118,"px": 4848815,"real": 1},{"f": "pdp","n": "F144Z (deep-trained)","s": 1309398,"a": 99.712,"px": 4846891,"real": 1},{"f": "pdp","n": "F144Z2 (S2-packed audio)","s": 1318960,"a": 99.7135,"px": 4820263,"real": 1},{"f": "pdp","n": "F144Z4 (AVMIN no-beep)","s": 1319075,"a": 99.7137,"px": 4819592,"real": 1},{"f": "lvr","n": "F144Z5 (ROI-K30 at budget)","s": 1322022,"a": 99.7141,"px": 4810424,"real": 1},{"f": "lvr","n": "F144Z6 (K40 + slot perm)","s": 1322503,"a": 99.7146,"px": 4801877,"real": 1},{"f": "lvr","n": "F144Z7 (lam2.9 + REF + rowR)","s": 1321750,"a": 99.7167,"px": 4767287,"real": 1},{"f": "lvr","n": "F144Z8 (lam2 K48 + 30K window)","s": 1320403,"a": 99.7192,"px": 4724525,"real": 1},{"f": "lvr","n": "F144Z9 (K56 + loop player)","s": 1322581,"a": 99.7196,"px": 4718251,"real": 1},{"f": "lvr","n": "F144Z10 (R64 + NOINV, era milestone)","s": 1310228,"a": 99.7197,"px": 4717260,"real": 1},{"f": "esc","n": "F144Z11 (N=288 escape books)","s": 1318741,"a": 99.7202,"px": 4707889,"real": 1},{"f": "esc","n": "N=308 lam3.5 + multi","s": 1316582,"a": 99.7218,"px": 4682042,"real": 1},{"f": "esc","n": "N=368 lam4.5 + multi","s": 1318047,"a": 99.7224,"px": 4670445,"real": 1},{"f": "esc","n": "F144Z12 (N=312 + multi, era capstone)","s": 1319205,"a": 99.7225,"px": 4669665,"real": 1},{"f": "g3","n": "F144M01 (Z12 content in BAG3)","s": 1256562,"a": 99.7225,"px": 4669665,"real": 1},{"f": "g3","n": "N=312 lam2 (BAG3)","s": 1297269,"a": 99.7296,"px": 4549638,"real": 1},{"f": "g3","n": "N=368 lam3 (BAG3)","s": 1297896,"a": 99.733,"px": 4491989,"real": 1},{"f": "g3","n": "N=384 lam3 (BAG3)","s": 1304700,"a": 99.7356,"px": 4448783,"real": 1},{"f": "g3","n": "F144M02 (N=368 lam2.5)","s": 1314483,"a": 99.7363,"px": 4437592,"real": 1},{"f": "g3","n": "N=432 lam3.25 (BAG3)","s": 1313709,"a": 99.7398,"px": 4378698,"real": 1},{"f": "g3","n": "N=440 lam3.25 (BAG3)","s": 1316215,"a": 99.7406,"px": 4365507,"real": 1},{"f": "g3","n": "F144M03 (N=448 lam3.25)","s": 1319250,"a": 99.7415,"px": 4349613,"real": 1},{"f": "g3","n": "N=452 lam3.25 (BAG3)","s": 1320275,"a": 99.7418,"px": 4344221,"real": 1},{"f": "g3","n": "N=454 lam3.25 (BAG3)","s": 1320867,"a": 99.742,"px": 4341296,"real": 1},{"f": "g3","n": "F144M04 (N=464 lam3.5, Gen-3 flagship)","s": 1320759,"a": 99.7424,"px": 4334778,"real": 1}],"local": {"gate": {"a": 7.144500679187634,"b": -0.000323079122000662,"r2": 0.6629},"gdp": {"a": 6.978717106404786,"b": -0.00021145594256423894,"r2": 0.8295},"pdp": {"a": 7.079421979296896,"b": -0.00030042553913731026,"r2": 0.8379}},"expo": {"a": 7.213816752198507,"b": -0.37570992366828154,"r2": 0.9267},"power": {"a": 6.982762994912857,"b": -2.500495708350797,"r2": 0.9052},"TOT": 1682688000};
 const TOT = D.TOT, css = v=>getComputedStyle(document.body).getPropertyValue(v);
-const FAM = {gate:["--s1","θ-gate"], gdp:["--s2","global+DP"], pdp:["--s3","scene books+DP"], lvr:["--s4","sequence levers"]};
+const FAM = {gate:["--s1","θ-gate"], gdp:["--s2","global+DP"], pdp:["--s3","scene books+DP"], lvr:["--s4","sequence levers"], esc:["--s5","escape glyphs + multi parse"], g3:["--s6","Gen-3 split-stream"]};
 const tip = document.getElementById("tip");
 function sh(ev,h){tip.innerHTML=h;tip.style.display="block";
  tip.style.left=Math.min(ev.clientX+14,innerWidth-280)+"px";tip.style.top=(ev.clientY+12)+"px";}
@@ -156,10 +185,10 @@ function accOf(fit,kb){return 100-Math.pow(10,fit.a+fit.b*kb)/TOT*100;}
 /* ---- chart 1: zoom scatter + fits ---- */
 (function(){
 const W=940,H=430,L=62,R=34,T=14,B=40,svg=document.getElementById("c1");
-const x0=1200,x1=1360,y0=99.625,y1=99.7225;
+const x0=1200,x1=1360,y0=99.625,y1=99.7435;
 const X=s=>L+(s-x0)/(x1-x0)*(W-L-R), Y=a=>T+(y1-a)/(y1-y0)*(H-T-B);
 let g="";
-for(let a=99.63;a<=99.721;a+=0.01){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(a)}" y2="${Y(a)}" stroke="${css('--grid')}"/>`
+for(let a=99.63;a<=99.7435;a+=0.01){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(a)}" y2="${Y(a)}" stroke="${css('--grid')}"/>`
  +`<text x="${L-6}" y="${Y(a)+4}" text-anchor="end" class="sec">${a.toFixed(2)}</text>`;}
 for(let s=1200;s<=1360;s+=40){g+=`<line y1="${T}" y2="${H-B}" x1="${X(s)}" x2="${X(s)}" stroke="${css('--grid')}"/>`
  +`<text x="${X(s)}" y="${H-B+16}" text-anchor="middle" class="sec">${s} KB</text>`;}
@@ -176,7 +205,10 @@ const lbl={"F144F2 shipped (th2)":[8,14],"F144E (lam3)":[-8,18],"F144G (lam2)":[
  "F144S8 (scene cuts)":[-10,-10],"F144S8L (audio-Hz lever)":[8,16],"F144M (96 micro-books)":[0,-12],"F144MF (FAT)":[-8,16],"F144N7 (slim player)":[8,16],"F144N8 (equal cuts)":[8,16],"P3: trained font th3":[-8,-12],"F144SF (FAT)":[10,4],"F144K4 (th4)":[8,-8],
  "F144T8 (th8)":[8,-8],"F144H invert th7":[-8,-10],
  "F144Z6 (K40 + slot perm)":[10,4],"F144Z7 (lam2.9 + REF + rowR)":[10,4],
- "F144Z8 (lam2 K48 + 30K window)":[10,-4],"F144Z2 (S2-packed audio)":[-10,12]};
+ "F144Z8 (lam2 K48 + 30K window)":[10,-4],"F144Z2 (S2-packed audio)":[-10,12],
+ "F144Z12 (N=312 + multi, era capstone)":[10,12],"F144Z11 (N=288 escape books)":[10,12],
+ "F144M02 (N=368 lam2.5)":[10,12],"F144M01 (Z12 content in BAG3)":[-10,-8],
+ "F144M03 (N=448 lam3.25)":[10,12],"F144M04 (N=464 lam3.5, Gen-3 flagship)":[10,-4]};
 D.points.filter(p=>p.f!=="land"&&p.s/1000>=x0&&p.s/1000<=x1&&p.a>=y0).forEach(p=>{
  const c=css(FAM[p.f][0]),cx=X(p.s/1000),cy=Y(p.a);
  g+=`<circle data-i="${p.n}" cx="${cx}" cy="${cy}" r="5" `+(p.real?`fill="${c}"`:
@@ -194,6 +226,49 @@ svg.addEventListener("pointerleave",hd);
 window._X1=X;
 })();
 
+
+/* ---- chart 3: (N, lambda) cost surface ---- */
+(function(){
+const NL = {"2.25": [{"n": 368, "played": 99.7368, "est": 1448951, "proj": 1315647}, {"n": 376, "played": 99.7381, "est": 1454890, "proj": 1321040}, {"n": 384, "played": 99.7394, "est": 1458819, "proj": 1324607}, {"n": 392, "played": 99.7406, "est": 1464194, "proj": 1329488}, {"n": 400, "played": 99.7416, "est": 1467573, "proj": 1332556}, {"n": 408, "played": 99.7427, "est": 1473044, "proj": 1337523}, {"n": 416, "played": 99.7438, "est": 1477906, "proj": 1341938}, {"n": 424, "played": 99.7447, "est": 1481763, "proj": 1345440}, {"n": 432, "played": 99.7456, "est": 1485710, "proj": 1349024}, {"n": 440, "played": 99.7465, "est": 1489700, "proj": 1352647}, {"n": 448, "played": 99.7475, "est": 1493946, "proj": 1356502}], "2.5": [{"n": 368, "played": 99.7363, "est": 1445255, "proj": 1312291}, {"n": 376, "played": 99.7376, "est": 1450962, "proj": 1317473}, {"n": 384, "played": 99.7389, "est": 1455105, "proj": 1321235}, {"n": 392, "played": 99.7401, "est": 1460432, "proj": 1326072}, {"n": 400, "played": 99.7411, "est": 1463828, "proj": 1329155}, {"n": 408, "played": 99.7423, "est": 1469044, "proj": 1333891}, {"n": 416, "played": 99.7433, "est": 1474225, "proj": 1338596}, {"n": 424, "played": 99.7442, "est": 1477990, "proj": 1342014}, {"n": 432, "played": 99.7451, "est": 1481740, "proj": 1345419}, {"n": 440, "played": 99.746, "est": 1485816, "proj": 1349120}, {"n": 448, "played": 99.747, "est": 1489937, "proj": 1352862}], "3": [{"n": 368, "played": 99.733, "est": 1426224, "proj": 1295011}, {"n": 376, "played": 99.7343, "est": 1431394, "proj": 1299705}, {"n": 384, "played": 99.7356, "est": 1435478, "proj": 1303414}, {"n": 392, "played": 99.7368, "est": 1440589, "proj": 1308054}, {"n": 400, "played": 99.7378, "est": 1443730, "proj": 1310906}, {"n": 408, "played": 99.7389, "est": 1449165, "proj": 1315841}, {"n": 416, "played": 99.7399, "est": 1453917, "proj": 1320156}, {"n": 424, "played": 99.7408, "est": 1457457, "proj": 1323370}, {"n": 432, "played": 99.7417, "est": 1461041, "proj": 1326625}, {"n": 440, "played": 99.7426, "est": 1464761, "proj": 1330002}, {"n": 448, "played": 99.7435, "est": 1468864, "proj": 1333728}], "3.25": [{"n": 368, "played": 99.7313, "est": 1414171, "proj": 1284067}, {"n": 376, "played": 99.7325, "est": 1419162, "proj": 1288599}, {"n": 384, "played": 99.7338, "est": 1423125, "proj": 1292197}, {"n": 392, "played": 99.7349, "est": 1428081, "proj": 1296697}, {"n": 400, "played": 99.736, "est": 1431532, "proj": 1299831}, {"n": 408, "played": 99.737, "est": 1436626, "proj": 1304456}, {"n": 416, "played": 99.738, "est": 1440559, "proj": 1308027}, {"n": 424, "played": 99.7389, "est": 1444197, "proj": 1311330}, {"n": 432, "played": 99.7398, "est": 1448065, "proj": 1314843}, {"n": 440, "played": 99.7406, "est": 1451416, "proj": 1317885}, {"n": 448, "played": 99.7415, "est": 1455307, "proj": 1321418}, {"n": 450, "played": 99.7416, "est": 1455977, "proj": 1322027}, {"n": 452, "played": 99.7418, "est": 1456669, "proj": 1322655}, {"n": 454, "played": 99.742, "est": 1457830, "proj": 1323709}, {"n": 456, "played": 99.7422, "est": 1458681, "proj": 1324482}, {"n": 458, "played": 99.7424, "est": 1459569, "proj": 1325288}, {"n": 460, "played": 99.7426, "est": 1460124, "proj": 1325792}, {"n": 462, "played": 99.7428, "est": 1461244, "proj": 1326809}, {"n": 464, "played": 99.7431, "est": 1461867, "proj": 1327375}, {"n": 480, "played": 99.7447, "est": 1467507, "proj": 1332496}, {"n": 496, "played": 99.7464, "est": 1474356, "proj": 1338715}, {"n": 511, "played": 99.7479, "est": 1479878, "proj": 1343729}], "3.5": [{"n": 368, "played": 99.7306, "est": 1410650, "proj": 1280870}, {"n": 400, "played": 99.7353, "est": 1428101, "proj": 1296715}, {"n": 432, "played": 99.7392, "est": 1444381, "proj": 1311497}, {"n": 464, "played": 99.7424, "est": 1458133, "proj": 1323984}, {"n": 480, "played": 99.744, "est": 1463797, "proj": 1329127}, {"n": 496, "played": 99.7457, "est": 1470681, "proj": 1335378}], "4": [{"n": 368, "played": 99.7261, "est": 1390827, "proj": 1262870}, {"n": 400, "played": 99.7307, "est": 1407490, "proj": 1278000}, {"n": 432, "played": 99.7346, "est": 1424496, "proj": 1293442}, {"n": 464, "played": 99.7378, "est": 1436978, "proj": 1304776}, {"n": 480, "played": 99.7394, "est": 1442485, "proj": 1309776}, {"n": 496, "played": 99.7411, "est": 1449797, "proj": 1316415}], "4.25": [{"n": 368, "played": 99.7232, "est": 1377183, "proj": 1250482}, {"n": 400, "played": 99.7279, "est": 1394043, "proj": 1265791}, {"n": 432, "played": 99.7317, "est": 1410302, "proj": 1280554}, {"n": 464, "played": 99.7349, "est": 1423100, "proj": 1292174}, {"n": 480, "played": 99.7365, "est": 1428599, "proj": 1297167}, {"n": 496, "played": 99.7382, "est": 1435710, "proj": 1303624}]};
+const SHIP = [{n:464,y:1320759,name:"F144M04 (shipped, 99.7424)"},
+              {n:448,y:1319250,name:"F144M03 (shipped, 99.7415)"},
+              {n:368,y:1314483,name:"F144M02 (shipped, 99.7363)"}];
+const RAMP = {"2.25":"#08306b","2.5":"#1d6cb0","3":"#3787c0","3.25":"#61a3d2","3.5":"#8fc0e2","4":"#b8d7ee","4.25":"#d9e8f7"};
+const W=940,H=360,L=70,R=120,T=14,B=38,svg=document.getElementById("c3");
+const x0=360,x1=524,y0=1255000,y1=1365000;
+const X=n=>L+(n-x0)/(x1-x0)*(W-L-R), Y=s=>T+(y1-s)/(y1-y0)*(H-T-B);
+let g="";
+for(let s=1260000;s<=1360000;s+=10000){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(s)}" y2="${Y(s)}" stroke="${css('--grid')}"/>`
+ +`<text x="${L-6}" y="${Y(s)+4}" text-anchor="end" class="sec">${(s/1000).toFixed(0)}K</text>`;}
+for(let n=368;n<=512;n+=16){g+=`<line y1="${T}" y2="${H-B}" x1="${X(n)}" x2="${X(n)}" stroke="${css('--grid')}"/>`
+ +`<text x="${X(n)}" y="${H-B+15}" text-anchor="middle" class="sec">${n}</text>`;}
+g+=`<text x="${(L+W-R)/2}" y="${H-5}" text-anchor="middle" class="sec">alphabet size N (256 base + escape glyphs)</text>`;
+g+=`<text transform="rotate(-90 16 ${(T+H-B)/2})" x="16" y="${(T+H-B)/2}" text-anchor="middle" class="sec">projected BAG3 bytes</text>`;
+g+=`<line x1="${L}" x2="${W-R}" y1="${Y(1321374)}" y2="${Y(1321374)}" stroke="${css('--text-secondary')}" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+g+=`<text x="${W-R-4}" y="${Y(1321374)-5}" text-anchor="end" class="sec">1.44 M budget</text>`;
+for(const lam in NL){const c=RAMP[lam]||"#888";let p="";
+ NL[lam].forEach(d=>{p+=(p?"L":"M")+X(d.n).toFixed(1)+" "+Y(d.proj).toFixed(1)+" ";});
+ g+=`<path d="${p}" fill="none" stroke="${c}" stroke-width="2"/>`;
+ NL[lam].forEach(d=>{g+=`<circle cx="${X(d.n)}" cy="${Y(d.proj)}" r="3.5" fill="${c}"/>`;});
+ const e=NL[lam][NL[lam].length-1];
+ g+=`<text x="${X(e.n)+8}" y="${Y(e.proj)+4}" fill="${c}">&lambda;${lam}</text>`;}
+SHIP.forEach(s=>{g+=`<rect x="${X(s.n)-5}" y="${Y(s.y)-5}" width="10" height="10" fill="${css('--s6')}" stroke="${css('--surface-2')}" stroke-width="2"/>`;});
+svg.innerHTML=g;
+svg.addEventListener("pointermove",ev=>{
+ const r=svg.getBoundingClientRect();let best=null,bd=18;
+ for(const lam in NL)NL[lam].forEach(d=>{
+  const dx=ev.clientX-r.left-X(d.n),dy=ev.clientY-r.top-Y(d.proj);
+  const dd=Math.hypot(dx,dy);if(dd<bd){bd=dd;best={...d,lam};}});
+ SHIP.forEach(s=>{const dx=ev.clientX-r.left-X(s.n),dy=ev.clientY-r.top-Y(s.y);
+  if(Math.hypot(dx,dy)<bd){bd=Math.hypot(dx,dy);best={n:s.n,lam:"shipped",proj:s.y,played:null,name:s.name};}});
+ if(best)sh(ev,`<b>N=${best.n} &lambda;=${best.lam}</b><br>`+
+  (best.name?best.name+"<br>":"")+
+  (best.played?`played ${best.played.toFixed(4)}%<br>`:"")+
+  `${fmt(best.proj)} B ${best.name?"(real)":"(projected)"}`);
+ else hd();});
+svg.addEventListener("pointerleave",hd);
+})();
+
 /* ---- lever ---- */
 const lever=document.getElementById("lever"),lab=document.getElementById("levlab"),pred=document.getElementById("pred");
 function upd(){const kb=parseFloat(lever.value);
@@ -201,7 +276,7 @@ function upd(){const kb=parseFloat(lever.value);
  document.getElementById("lev").setAttribute("x1",window._X1(kb));
  document.getElementById("lev").setAttribute("x2",window._X1(kb));
  let h="";
- const shipped=D.points.filter(p=>p.f==="lvr"&&p.s/1000<=kb).sort((a,b)=>b.a-a.a)[0];
+ const shipped=D.points.filter(p=>(p.f==="lvr"||p.f==="esc"||p.f==="g3")&&p.s/1000<=kb).sort((a,b)=>b.a-a.a)[0];
  if(shipped)h+=`<div><span style="color:${css('--s4')}">●</span> sequence levers <span class="note">(measured, not a fit)</span><br>`+
   `<b>${shipped.a.toFixed(4)}%</b> · ${fmt(shipped.px)} px<br><span class="note">${shipped.n}</span></div>`;
  for(const f in FAM){if(!D.local[f])continue;const a=accOf(D.local[f],kb),px=Math.pow(10,D.local[f].a+D.local[f].b*kb);
